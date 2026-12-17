@@ -9,8 +9,8 @@ Aplikasi ini dibuat sebagai Tugas Besar Praktikum Pemrograman Berorientasi Objek
 2. Identitas Mahasiswa
 
 - Nama: Mahmoud Saad Fadlelmoula Abdallah
-- NPM: [ISI NPM 2025606601093]
-- Kelas: [ISI KELAS B ]
+- NPM: 2025606601093
+- Kelas: [Kelas]
 - Program Studi: Teknologi Informasi
 - Universitas: Universitas Muhammadiyah Pringsewu (UMPRI)
 
@@ -29,16 +29,17 @@ Aplikasi ini dibuat sebagai Tugas Besar Praktikum Pemrograman Berorientasi Objek
 1. Login, Register, dan Logout.
 2. Hak akses Admin dan User.
 3. Dashboard statistik.
-4. Manajemen data pelanggan.
-5. Manajemen paket bandwidth.
-6. Manajemen langganan internet.
-7. Manajemen tagihan bulanan.
-8. Manajemen pembayaran.
+4. CRUD data pelanggan.
+5. CRUD paket bandwidth.
+6. CRUD langganan internet.
+7. CRUD tagihan bulanan.
+8. CRUD pembayaran.
 9. Manajemen Router / ODP.
 10. Manajemen tiket gangguan.
 11. Laporan pendapatan dan pembayaran.
-12. Pembuatan tagihan bulanan secara otomatis.
-13. Auto Suspend untuk langganan yang telah melewati tanggal berakhir.
+12. Pencarian dan filter data.
+13. Pembuatan tagihan bulanan secara otomatis.
+14. Auto Suspend untuk langganan yang telah melewati tanggal berakhir.
 
 5. Struktur Database
 
@@ -53,6 +54,8 @@ Aplikasi menggunakan tabel utama berikut:
 - router_odps
 - trouble_tickets
 
+Relasi Database
+
 Relasi database menggunakan Eloquent ORM, antara lain:
 
 - Customer memiliki banyak Subscription.
@@ -62,27 +65,34 @@ Relasi database menggunakan Eloquent ORM, antara lain:
 - Customer memiliki banyak TroubleTicket.
 - RouterOdp memiliki banyak TroubleTicket.
 
-6. Implementasi Konsep PBO (Materi 1–14)
+6. Implementasi 14 Konsep PBO
 
-Berikut pemetaan class dan file yang digunakan dalam implementasi konsep PBO.
+Berikut pemetaan konsep PBO dengan class dan lokasi file implementasinya.
 
-Konsep| Implementasi
-Class & Object| InternetPackage, HomeFiberPlan, BusinessDedicatedPlan, CustomerProfile, CashBilling
-Property & Method| app/Services/InternetPackage.php
-Constructor| app/Services/InternetPackage.php
-Encapsulation| Property protected pada InternetPackage
-Inheritance| HomeFiberPlan dan BusinessDedicatedPlan extends InternetPackage
-Polymorphism| Implementasi method berbeda pada HomeFiberPlan dan BusinessDedicatedPlan
-Abstraction| app/Services/InternetPackage.php
-Interface| app/Contracts/AutoSuspendInterface.php
-Static / Final| Perlu dilengkapi dan diverifikasi
-Trait| app/Traits/FormatsCurrency.php
-Exception Handling| Perlu dilengkapi dengan Custom Exception dan try-catch
-Relasi Objek & Database| app/Models/
-MVC & Service Layer| app/Http/Controllers/, app/Services/, resources/views/, routes/web.php
-Testing & Publication| tests/, GitHub Repository, README.md, dan video demonstrasi
+No.| Konsep PBO| Implementasi
+1| Class| InternetPackage, HomeFiberPlan, BusinessDedicatedPlan, CustomerProfile, CashBilling
+2| Object| Instansiasi object dari class domain dan service
+3| Property & Method| app/Services/InternetPackage.php dan app/Services/CustomerProfile.php
+4| Constructor & Destructor| "__construct()" dan "__destruct()" pada app/Services/InternetPackage.php
+5| Encapsulation| Property protected, getter, dan setter pada app/Services/InternetPackage.php
+6| Inheritance| HomeFiberPlan dan BusinessDedicatedPlan mewarisi InternetPackage
+7| Polymorphism| Override method getPlanName() dan getFeatures() pada kedua class turunan
+8| Abstraction| Abstract class InternetPackage pada app/Services/InternetPackage.php
+9| Interface| AutoSuspendInterface pada app/Contracts/AutoSuspendInterface.php
+10| Static & Final| formatRupiahStatic() pada FormatsCurrency dan getCurrencyCode() pada InternetPackage
+11| Trait| FormatsCurrency pada app/Traits/FormatsCurrency.php, digunakan oleh BillingMethod
+12| Exception Handling| InvalidPackagePriceException dan try-catch pada app/Services/InternetPackage.php
+13| MVC & Service Layer| app/Models/, app/Http/Controllers/, app/Services/, resources/views/, routes/web.php
+14| Testing & Publication| PHPUnit, GitHub Repository, README.md, dan video demonstrasi
 
-Catatan: Implementasi Destructor, Getter/Setter, Static atau Final, serta Custom Exception harus dilengkapi dan diverifikasi pada source code sebelum dinyatakan selesai.
+Class PBO Tambahan
+
+- HomeFiberPlan
+- BusinessDedicatedPlan
+- CustomerProfile
+- BillingMethod
+- CashBilling
+- FormatsCurrency
 
 7. Instalasi dan Konfigurasi
 
@@ -141,7 +151,7 @@ npm run build
 
 php artisan serve
 
-11. Buka aplikasi melalui:
+11. Buka aplikasi melalui browser:
 
 http://127.0.0.1:8000
 
@@ -157,15 +167,21 @@ Hasil pengujian terakhir:
 - Assertions: 62
 - Failed: 0
 
-Pengujian tambahan dilakukan terhadap proses pembuatan tagihan bulanan dan Auto Suspend.
+Pengujian tambahan dilakukan terhadap:
+
+- Login dan Logout.
+- Hak akses Admin dan User.
+- Auto Suspend.
+- Pembuatan tagihan bulanan.
+- Format mata uang Rupiah menggunakan Trait dan Static Method.
 
 9. Screenshot Aplikasi
 
-Screenshot halaman aplikasi akan ditambahkan pada folder:
+Screenshot halaman aplikasi akan disimpan pada folder:
 
 docs/screenshots/
 
-Halaman yang didokumentasikan meliputi:
+Halaman yang akan didokumentasikan:
 
 - Login
 - Dashboard
@@ -192,4 +208,8 @@ Link YouTube: [Tambahkan link setelah video diunggah]
 
 12. Kesimpulan
 
-Aplikasi ISP Management dikembangkan untuk membantu pengelolaan layanan internet lokal dengan menerapkan konsep Pemrograman Berorientasi Objek (PBO) dan framework Laravel. Sistem ini mencakup pengelolaan pelanggan, paket internet, langganan, tagihan, pembayaran, perangkat jaringan, dan tiket gangguan.
+Aplikasi ISP Management dikembangkan untuk membantu pengelolaan layanan internet lokal dengan menerapkan konsep Pemrograman Berorientasi Objek (PBO) dan framework Laravel.
+
+Sistem ini mencakup pengelolaan pelanggan, paket internet, langganan, tagihan, pembayaran, perangkat jaringan, dan tiket gangguan.
+
+Pengembangan aplikasi juga menerapkan konsep OOP, relasi database menggunakan Eloquent ORM, autentikasi, otorisasi, serta pengujian aplikasi menggunakan PHPUnit.
