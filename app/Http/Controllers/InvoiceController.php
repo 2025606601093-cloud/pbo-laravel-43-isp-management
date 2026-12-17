@@ -11,10 +11,23 @@ class InvoiceController extends Controller
 {
     public function index(Request $request)
     {
-        $invoices = Invoice::with('subscription.customer', 'subscription.internetPackage')
+        $invoices = Invoice::with(
+            'subscription.customer',
+            'subscription.internetPackage'
+        )
             ->when($request->search, function ($query, $search) {
-                $query->where('invoice_number', 'like', "%{$search}%");
+                $query->where(
+                    'invoice_number',
+                    'like',
+                    "%{$search}%"
+                );
             })
+            ->when(
+                in_array($request->status, ['unpaid', 'paid', 'overdue']),
+                function ($query) use ($request) {
+                    $query->where('status', $request->status);
+                }
+            )
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -24,7 +37,10 @@ class InvoiceController extends Controller
 
     public function create()
     {
-        $subscriptions = Subscription::with('customer', 'internetPackage')->get();
+        $subscriptions = Subscription::with(
+            'customer',
+            'internetPackage'
+        )->get();
 
         return view('invoices.create', compact('subscriptions'));
     }
@@ -48,16 +64,26 @@ class InvoiceController extends Controller
 
     public function show(Invoice $invoice)
     {
-        $invoice->load('subscription.customer', 'subscription.internetPackage', 'payments');
+        $invoice->load(
+            'subscription.customer',
+            'subscription.internetPackage',
+            'payments'
+        );
 
         return view('invoices.show', compact('invoice'));
     }
 
     public function edit(Invoice $invoice)
     {
-        $subscriptions = Subscription::with('customer', 'internetPackage')->get();
+        $subscriptions = Subscription::with(
+            'customer',
+            'internetPackage'
+        )->get();
 
-        return view('invoices.edit', compact('invoice', 'subscriptions'));
+        return view('invoices.edit', compact(
+            'invoice',
+            'subscriptions'
+        ));
     }
 
     public function update(Request $request, Invoice $invoice)
@@ -65,7 +91,9 @@ class InvoiceController extends Controller
         $data = $request->validate([
             'subscription_id' => 'required|exists:subscriptions,id',
             'invoice_number' => [
-                'required', 'string', 'max:255',
+                'required',
+                'string',
+                'max:255',
                 Rule::unique('invoices', 'invoice_number')->ignore($invoice->id),
             ],
             'amount' => 'required|numeric|min:0.01',
@@ -82,6 +110,11 @@ class InvoiceController extends Controller
 
     public function destroy(Invoice $invoice)
     {
+        if ($invoice->payments()->exists()) {
+            return redirect()->route('invoices.index')
+                ->with('error', 'Cannot delete an invoice that has payments.');
+        }
+
         $invoice->delete();
 
         return redirect()->route('invoices.index')

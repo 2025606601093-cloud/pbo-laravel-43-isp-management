@@ -27,6 +27,15 @@ class InternetPackageController extends Controller
             ->when($request->search, function ($query, $search) {
                 $query->where('name', 'like', "%{$search}%");
             })
+            ->when(
+                in_array($request->status, ['active', 'inactive']),
+                function ($query) use ($request) {
+                    $query->where(
+                        'is_active',
+                        $request->status === 'active'
+                    );
+                }
+            )
             ->latest()
             ->paginate(10)
             ->withQueryString();

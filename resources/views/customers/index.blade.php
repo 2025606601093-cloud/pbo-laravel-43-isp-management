@@ -12,21 +12,47 @@
                 </div>
             @endif
 
+            @if(session('error'))
+                <div class="bg-red-100 text-red-800 p-3 rounded mb-4">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             <div class="flex justify-between items-center mb-5">
                 <h1 class="text-2xl font-bold">Customers</h1>
+
                 <a href="{{ route('customers.create') }}"
                    class="bg-blue-600 text-white px-4 py-2 rounded">
                     + Add Customer
                 </a>
             </div>
 
-            <form method="GET" class="mb-5 flex gap-2">
-                <input name="search" value="{{ request('search') }}"
+            <form method="GET" action="{{ route('customers.index') }}"
+                  class="mb-5 flex flex-wrap gap-2">
+
+                <input name="search"
+                       value="{{ request('search') }}"
                        placeholder="Search name, code or phone"
                        class="border rounded p-2 flex-1">
-                <button class="bg-gray-800 text-white px-4 rounded">Search</button>
+
+                <select name="status" class="border rounded p-2">
+                    <option value="">All Statuses</option>
+                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>
+                        Active
+                    </option>
+                    <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>
+                        Inactive
+                    </option>
+                </select>
+
+                <button class="bg-gray-800 text-white px-4 py-2 rounded">
+                    Search
+                </button>
+
                 <a href="{{ route('customers.index') }}"
-                   class="bg-gray-300 px-4 py-2 rounded">Reset</a>
+                   class="bg-gray-300 px-4 py-2 rounded">
+                    Reset
+                </a>
             </form>
 
             <div class="bg-white shadow rounded-lg overflow-x-auto">
@@ -41,6 +67,7 @@
                             <th class="p-3">Actions</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @forelse($customers as $customer)
                             <tr class="border-t">
@@ -49,28 +76,46 @@
                                 <td class="p-3">{{ $customer->email ?? '-' }}</td>
                                 <td class="p-3">{{ $customer->phone }}</td>
                                 <td class="p-3">{{ ucfirst($customer->status) }}</td>
+
                                 <td class="p-3 whitespace-nowrap">
-                                    <a class="text-blue-600" href="{{ route('customers.show', $customer) }}">View</a>
-                                    <a class="text-green-600 ml-2" href="{{ route('customers.edit', $customer) }}">Edit</a>
+                                    <a class="text-blue-600"
+                                       href="{{ route('customers.show', $customer) }}">
+                                        View
+                                    </a>
+
+                                    <a class="text-green-600 ml-2"
+                                       href="{{ route('customers.edit', $customer) }}">
+                                        Edit
+                                    </a>
+
                                     <form action="{{ route('customers.destroy', $customer) }}"
-                                          method="POST" class="inline"
+                                          method="POST"
+                                          class="inline"
                                           onsubmit="return confirm('Delete this customer?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="text-red-600 ml-2">Delete</button>
+
+                                        <button class="text-red-600 ml-2">
+                                            Delete
+                                        </button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="p-5 text-center">No customers found.</td>
+                                <td colspan="6" class="p-5 text-center">
+                                    No customers found.
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
 
-            <div class="mt-4">{{ $customers->links() }}</div>
+            <div class="mt-4">
+                {{ $customers->links() }}
+            </div>
+
         </div>
     </div>
 </x-app-layout>

@@ -8,4 +8,9 @@ trait FormatsCurrency
     {
         return 'Rp ' . number_format($amount, 0, ',', '.');
     }
+
+    public static function formatRupiahStatic(float $amount): string
+    {
+        return 'Rp ' . number_format($amount, 0, ',', '.');
+    }
 }
